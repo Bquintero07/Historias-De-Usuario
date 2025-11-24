@@ -2,6 +2,36 @@ import csv
 from pathlib import Path
 
 def save_csv(inventories, path, include_header=True):
+    """
+    Guarda una lista de diccionarios (inventario) en un archivo CSV.
+
+    Parámetros
+    ----------
+    inventories : list[dict]
+        Lista de productos, donde cada producto es un diccionario con las claves:
+        "Name", "Price" y "Quantity".
+    
+    path : str or Path
+        Ruta donde se guardará el archivo CSV. Será resuelta a una ruta absoluta.
+    
+    include_header : bool, opcional (default=True)
+        Si es True, el encabezado del CSV será escrito. Si es False, no se incluye.
+
+    Comportamiento
+    --------------
+    - Si el inventario está vacío, se crea el CSV solo con los encabezados.
+    - Maneja errores comunes como falta de permisos o valores no válidos.
+    - Imprime la ruta final donde se guardó el archivo.
+
+    Excepciones
+    -----------
+    PermissionError
+        Si no se tienen permisos para escribir en la ruta indicada.
+    
+    ValueError
+        Si ocurre un problema al escribir los datos en el CSV.
+    """
+
     path = Path(path).resolve()
     try:
         with open(path, "w", newline="") as file:
@@ -20,6 +50,40 @@ def save_csv(inventories, path, include_header=True):
         print(f"Ocurrió un error al guardar el CSV: {e}")
 
 def upload_csv(path, inventories = None):
+
+    """
+    Carga productos desde un archivo CSV y los incorpora al inventario.
+
+    Funcionamiento
+    --------------
+    - Pregunta al usuario si desea sobrescribir el inventario actual o actualizarlo.
+    - Si sobrescribe:
+        * El inventario se reemplaza completamente por los datos del archivo CSV.
+        * Solo se agregan filas válidas (Name no vacío, Price convertible a float,
+        Quantity convertible a int).
+    - Si actualiza:
+        * Para productos existentes, se actualiza el precio y se suma la cantidad.
+        * Los productos nuevos se agregan al inventario.
+    - Cuenta cuántas filas del archivo fueron inválidas y muestra el total.
+    - Maneja errores como archivo no encontrado, errores de codificación o valores inválidos.
+
+    Parámetros
+    ----------
+    path : str
+        Ruta del archivo CSV desde el cual cargar los datos.
+
+    inventories : list[dict], opcional
+        Inventario actual a sobrescribir o actualizar. Cada diccionario debe contener
+        las claves "Name", "Price" y "Quantity".  
+        Si se sobrescribe, esta lista será vaciada y rellenada con los datos del archivo.
+
+    Retornoo
+    --------
+    list[dict]
+        El inventario resultante después de sobrescribir o actualizar con la información
+        del archivo CSV. Retorna None si la operación no pudo completarse por errores.
+    """
+
     try:
         overwrite = input("Desea sobrescribir el inventario actual (S/N): ").lower()
         if overwrite == "s":
